@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -28,9 +28,22 @@ public class CollisionHandler : MonoBehaviour
 
     void RespondToDebugKeys()
     {
+
+        //if (Keyboard.current.lKey.wasPressedThisFrame)
+        //{
+        //    LoadNextLevel();
+        //}
+        //else if (Keyboard.current.cKey.wasPressedThisFrame)
+        //{
+        //    isCollidable = !isCollidable;
+        //}
+
+        // tu code
         if (Keyboard.current.lKey.wasPressedThisFrame)
         {
-            LoadNextLevel();
+            // ✅ gọi qua GameSession
+            if (GameSession.Instance != null)
+                GameSession.Instance.LoadNextLevel();
         }
         else if (Keyboard.current.cKey.wasPressedThisFrame)
         {
@@ -63,7 +76,14 @@ public class CollisionHandler : MonoBehaviour
         audioSource.PlayOneShot(successSFX);
         successParticles.Play();
         GetComponent<Movement>().enabled = false;
-        Invoke("LoadNextLevel", levelLoadDelay);
+        //Invoke("LoadNextLevel", levelLoadDelay);
+        Invoke(nameof(HandleLevelWin), levelLoadDelay);
+    }
+
+    // tu code
+    void HandleLevelWin()
+    {
+        GameSession.Instance.LoadNextLevel();
     }
 
     void StartCrashSequence()
@@ -73,26 +93,42 @@ public class CollisionHandler : MonoBehaviour
         audioSource.PlayOneShot(crashSFX);
         crashParticles.Play();
         GetComponent<Movement>().enabled = false;
-        Invoke("ReloadLevel", levelLoadDelay);
+        //Invoke("ReloadLevel", levelLoadDelay); 
+        // tu code
+        Invoke(nameof(HandlePlayerDeath), levelLoadDelay);
     }
 
-    void LoadNextLevel()
+    void HandlePlayerDeath()
     {
-        int currentScene = SceneManager.GetActiveScene().buildIndex;
-        int nextScene = currentScene + 1;
-        
-        if (nextScene == SceneManager.sceneCountInBuildSettings)
-        {
-            nextScene = 0;
-        }
-        
-        SceneManager.LoadScene(nextScene);
+        if(GameSession.Instance != null)
+            GameSession.Instance.PlayerDied();
     }
 
-    void ReloadLevel()
-    {
-        int currentScene = SceneManager.GetActiveScene().buildIndex;
-        SceneManager.LoadScene(currentScene);
-    }
+    //void LoadNextLevel()
+    //{
+    //    int currentScene = SceneManager.GetActiveScene().buildIndex;
+    //    int nextScene = currentScene + 1;
+
+    //    //if (nextScene == SceneManager.sceneCountInBuildSettings)
+    //    //{
+    //    //    nextScene = 0;
+    //    //}
+
+    //    //SceneManager.LoadScene(nextScene);
+
+    //    // tu code
+
+    //    if (nextScene >= UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings)
+    //        nextScene = 0;
+
+    //    UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
+    //}
+
+    // ban dau 
+    //void ReloadLevel()
+    //{
+    //    int currentScene = SceneManager.GetActiveScene().buildIndex;
+    //    SceneManager.LoadScene(currentScene);
+    //}
 
 }

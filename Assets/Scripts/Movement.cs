@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Movement : MonoBehaviour
@@ -8,9 +8,10 @@ public class Movement : MonoBehaviour
     [SerializeField] float thrustStrength = 100f;
     [SerializeField] float rotationStrength = 100f;
     [SerializeField] AudioClip mainEngineSFX;
-    [SerializeField] ParticleSystem mainEngineParticles;
-    [SerializeField] ParticleSystem rightThrustParticles;
-    [SerializeField] ParticleSystem leftThrustParticles;
+    //[SerializeField] ParticleSystem mainEngineParticles;
+    [SerializeField] ParticleSystem[] mainEngineParticles; // sửa theo chat 
+    //[SerializeField] ParticleSystem rightThrustParticles;
+    //[SerializeField] ParticleSystem leftThrustParticles;
 
     Rigidbody rb;
     AudioSource audioSource;
@@ -47,21 +48,45 @@ public class Movement : MonoBehaviour
 
     private void StartThrusting()
     {
+        //rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
+        //if (!audioSource.isPlaying)
+        //{
+        //    audioSource.PlayOneShot(mainEngineSFX);
+        //}
+        //if (!mainEngineParticles.isPlaying)
+        //{
+        //    mainEngineParticles.Play();
+        //}
+        // tu code
         rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
+
         if (!audioSource.isPlaying)
         {
             audioSource.PlayOneShot(mainEngineSFX);
         }
-        if (!mainEngineParticles.isPlaying)
+
+        foreach (ParticleSystem ps in mainEngineParticles)
         {
-            mainEngineParticles.Play();
+            if (!ps.isPlaying)
+            {
+                ps.Play();
+            }
         }
     }
 
     private void StopThrusting()
     {
+        //audioSource.Stop();
+        //mainEngineParticles.Stop();
+
+        // tu code
         audioSource.Stop();
-        mainEngineParticles.Stop();
+
+        // 🚀 Tắt tất cả exhaust
+        foreach (ParticleSystem ps in mainEngineParticles)
+        {
+            ps.Stop();
+        }
     }
 
     private void ProcessRotation()
@@ -84,27 +109,28 @@ public class Movement : MonoBehaviour
     private void RotateRight()
     {
         ApplyRotation(rotationStrength);
-        if (!rightThrustParticles.isPlaying)
-        {
-            leftThrustParticles.Stop();
-            rightThrustParticles.Play();
-        }
+        //if (!rightThrustParticles.isPlaying)
+        //{
+        //    leftThrustParticles.Stop();
+        //    rightThrustParticles.Play();
+        //}
     }
 
     private void RotateLeft()
     {
         ApplyRotation(-rotationStrength);
-        if (!leftThrustParticles.isPlaying)
-        {
-            rightThrustParticles.Stop();
-            leftThrustParticles.Play();
-        }
+        //if (!leftThrustParticles.isPlaying)
+        //{
+        //    rightThrustParticles.Stop();
+        //    leftThrustParticles.Play();
+        //}
     }
 
     private void StopRotating()
     {
-        rightThrustParticles.Stop();
-        leftThrustParticles.Stop();
+        // nguyên bản
+        //rightThrustParticles.Stop();
+        //leftThrustParticles.Stop();
     }
 
     private void ApplyRotation(float rotationThisFrame)

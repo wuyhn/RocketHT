@@ -42,7 +42,8 @@ RenderSettings:
 --- !u!157 &3
 LightmapSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 12
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
   m_GISettings:
     serializedVersion: 2
     m_BounceScale: 1
@@ -545,6 +546,63 @@ Transform:
   - {fileID: 1648006740}
   m_Father: {fileID: 2000309840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &557676986
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4515749692855159277, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_Name
+      value: rocket
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -21.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
 --- !u!4 &605246774 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8242012070897479961, guid: 49a02261c0f660c49982f7c601649bea, type: 3}
@@ -1601,6 +1659,11 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!4 &1239295446 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6208097312985422172, guid: 1e3d5e791e0c46449a5160d1504fbe3a, type: 3}
+  m_PrefabInstance: {fileID: 557676986}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1240394982
 GameObject:
   m_ObjectHideFlags: 0
@@ -2199,11 +2262,6 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1705360656 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7929405534642115807, guid: 8c6cfca3bf4e5c74cbb0faa9e19e9063, type: 3}
-  m_PrefabInstance: {fileID: 5571537889113402857}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1705360662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2782,7 +2840,7 @@ PrefabInstance:
     - target: {fileID: 7277756148064433705, guid: c35a6542c3a18404db7ae48a7e3423a8, type: 3}
       propertyPath: Target.TrackingTarget
       value: 
-      objectReference: {fileID: 1705360656}
+      objectReference: {fileID: 1239295446}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3092,6 +3150,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Rocket
       objectReference: {fileID: 0}
+    - target: {fileID: 2606088774129850770, guid: 8c6cfca3bf4e5c74cbb0faa9e19e9063, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7929405534642115807, guid: 8c6cfca3bf4e5c74cbb0faa9e19e9063, type: 3}
       propertyPath: m_LocalPosition.x
       value: -21.6
@@ -3321,6 +3383,7 @@ SceneRoots:
   - {fileID: 5754316867789951142}
   - {fileID: 4708811487776641786}
   - {fileID: 4235735214818721875}
+  - {fileID: 557676986}
   - {fileID: 5571537889113402857}
   - {fileID: 1066468821918874782}
   - {fileID: 2000309840}
