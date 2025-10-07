@@ -62,3 +62,5 @@ public class GameSession : MonoBehaviour
         Destroy(gameObject);       // xoá session cũ để scene mới tạo lại
     }
 }
+
+
