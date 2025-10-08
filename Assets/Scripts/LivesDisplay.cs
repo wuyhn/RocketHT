@@ -22,14 +22,28 @@ public class LivesDisplay : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        UpdateLivesText();
+    }
+
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
-        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (Instance == this)
+        {
+            Instance = null;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // Tìm lại TMP_Text trong scene mới
+        if (livesText == null)
+        {
+            livesText = FindObjectOfType<TMP_Text>();
+        }
+
         UpdateLivesText();
     }
 
@@ -38,10 +52,9 @@ public class LivesDisplay : MonoBehaviour
         if (livesText == null)
         {
             livesText = FindObjectOfType<TMP_Text>();
-            if (livesText == null) return;
         }
 
-        if (GameSession.Instance != null)
+        if (GameSession.Instance != null && livesText != null)
         {
             livesText.text = GameSession.Instance.currentLives + " / " + GameSession.Instance.totalLives;
         }

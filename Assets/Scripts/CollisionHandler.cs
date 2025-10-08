@@ -1,4 +1,3 @@
-﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -77,13 +76,13 @@ public class CollisionHandler : MonoBehaviour
         isControllable = false;
         audioSource.Stop();
 
-        // PlayOneShot sẽ tự động bị mute nếu audioSource.mute = true
-        audioSource.PlayOneShot(successSFX);
-
-        if (successParticles != null)
+        // Play success SFX nếu có và SFX đang bật
+        if (successSFX != null && MusicManager.Instance != null && MusicManager.Instance.IsSFXOn())
         {
-            successParticles.Play();
+            audioSource.PlayOneShot(successSFX);
         }
+
+        if (successParticles != null) successParticles.Play();
 
         GetComponent<Movement>().enabled = false;
         Invoke(nameof(HandleLevelWin), levelLoadDelay);
@@ -92,9 +91,7 @@ public class CollisionHandler : MonoBehaviour
     void HandleLevelWin()
     {
         if (GameSession.Instance != null)
-        {
-            GameSession.Instance.LoadNextLevel();
-        }
+            GameSession.Instance.LevelCompleted(); // Sửa từ LoadNextLevel() thành LevelCompleted()
     }
 
     void StartCrashSequence()
@@ -102,13 +99,13 @@ public class CollisionHandler : MonoBehaviour
         isControllable = false;
         audioSource.Stop();
 
-        // PlayOneShot sẽ tự động bị mute nếu audioSource.mute = true
-        audioSource.PlayOneShot(crashSFX);
-
-        if (crashParticles != null)
+        // Play crash SFX nếu có và SFX đang bật
+        if (crashSFX != null && MusicManager.Instance != null && MusicManager.Instance.IsSFXOn())
         {
-            crashParticles.Play();
+            audioSource.PlayOneShot(crashSFX);
         }
+
+        if (crashParticles != null) crashParticles.Play();
 
         GetComponent<Movement>().enabled = false;
         Invoke(nameof(HandlePlayerDeath), levelLoadDelay);

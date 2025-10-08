@@ -21,7 +21,7 @@ public class Menu : MonoBehaviour
             GameSession.Instance.ResetGame();
         }
 
-        SceneManager.LoadScene("Tunnel");
+        SceneManager.LoadScene("Pistons");
     }
 
     public void QuitGame()

@@ -2,7 +2,7 @@
 
 public class MusicManager : MonoBehaviour
 {
-    public static MusicManager Instance { get; private set; }
+    public static MusicManager Instance;
 
     [Header("Audio Sources")]
     public AudioSource backgroundMusic;
@@ -18,43 +18,45 @@ public class MusicManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            // Load saved settings
+            isMusicOn = PlayerPrefs.GetInt("MusicOn", 1) == 1;
+            isSFXOn = PlayerPrefs.GetInt("SFXOn", 1) == 1;
+            musicVolume = PlayerPrefs.GetFloat("MusicVolume", 0.3f);
+            sfxVolume = PlayerPrefs.GetFloat("SFXVolume", 1.0f);
+
+            Debug.Log($"[MusicManager] Settings loaded: Music={isMusicOn} (Vol:{musicVolume}), SFX={isSFXOn} (Vol:{sfxVolume})");
+
+            // Apply settings cho background music
+            if (backgroundMusic != null)
+            {
+                backgroundMusic.volume = musicVolume;
+                if (isMusicOn)
+                {
+                    if (!backgroundMusic.isPlaying)
+                    {
+                        backgroundMusic.Play();
+                    }
+                }
+                else
+                {
+                    backgroundMusic.Stop();
+                }
+            }
+        }
+        else
         {
             Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-
-        // Load saved settings
-        isMusicOn = PlayerPrefs.GetInt("MusicOn", 1) == 1;
-        isSFXOn = PlayerPrefs.GetInt("SFXOn", 1) == 1;
-        musicVolume = PlayerPrefs.GetFloat("MusicVolume", 0.3f);
-        sfxVolume = PlayerPrefs.GetFloat("SFXVolume", 1.0f);
-
-        Debug.Log($"[MusicManager] Settings loaded: Music={isMusicOn} (Vol:{musicVolume}), SFX={isSFXOn} (Vol:{sfxVolume})");
-
-        // Apply settings cho background music
-        if (backgroundMusic != null)
-        {
-            backgroundMusic.volume = musicVolume;
-
-            if (!isMusicOn)
-            {
-                backgroundMusic.Stop();
-            }
-            else if (!backgroundMusic.isPlaying)
-            {
-                backgroundMusic.Play();
-            }
         }
     }
 
     public void ToggleMusic(bool state)
     {
         isMusicOn = state;
-
         Debug.Log($"[MusicManager] Music toggled: {state}");
 
         if (backgroundMusic != null)
@@ -80,7 +82,6 @@ public class MusicManager : MonoBehaviour
     public void ToggleSFX(bool state)
     {
         isSFXOn = state;
-
         Debug.Log($"[MusicManager] SFX toggled: {state}");
 
         PlayerPrefs.SetInt("SFXOn", state ? 1 : 0);
@@ -90,7 +91,6 @@ public class MusicManager : MonoBehaviour
     public void SetMusicVolume(float volume)
     {
         musicVolume = Mathf.Clamp01(volume);
-
         if (backgroundMusic != null)
         {
             backgroundMusic.volume = musicVolume;
@@ -103,11 +103,11 @@ public class MusicManager : MonoBehaviour
     public void SetSFXVolume(float volume)
     {
         sfxVolume = Mathf.Clamp01(volume);
-
         PlayerPrefs.SetFloat("SFXVolume", sfxVolume);
         PlayerPrefs.Save();
     }
 
+    // Thêm method này
     public bool IsMusicOn()
     {
         return isMusicOn;

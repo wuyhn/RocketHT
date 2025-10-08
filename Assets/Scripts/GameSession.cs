@@ -8,14 +8,13 @@ public class GameSession : MonoBehaviour
     public int totalLives = 5;
     public int currentLives = 5;
 
-    private int currentLevelIndex;
-
     private void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            currentLives = totalLives;
         }
         else
         {
@@ -26,9 +25,7 @@ public class GameSession : MonoBehaviour
 
     private void Start()
     {
-        currentLevelIndex = SceneManager.GetActiveScene().buildIndex;
-
-        // đảm bảo currentLives hợp lệ
+        // Đảm bảo số mạng hợp lệ
         if (currentLives <= 0 || currentLives > totalLives)
             currentLives = totalLives;
 
@@ -39,47 +36,50 @@ public class GameSession : MonoBehaviour
     {
         currentLives--;
         currentLives = Mathf.Max(currentLives, 0);
+
         LivesDisplay.Instance?.UpdateLivesText();
 
         if (currentLives > 0)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
-        else
-        {
-            SceneManager.LoadScene("GameOver");
+            // Còn mạng → Load lại màn chơi
+            int currentScene = SceneManager.GetActiveScene().buildIndex;
+            SceneManager.LoadScene(currentScene);
         }
     }
 
-    // ===== Hàm để load level tiếp theo =====
-    public void LoadNextLevel()
+    public void LevelCompleted()
     {
-        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
-        if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
+        // Hoàn thành level → Kiểm tra còn mạng không
+        if (currentLives > 0)
         {
-            currentLevelIndex = nextSceneIndex;
-            SceneManager.LoadScene(nextSceneIndex);
+            // Còn mạng → Win
+            SceneManager.LoadScene("Finish");
         }
         else
         {
-            // hết level → load menu
-            ResetGame();
-            SceneManager.LoadScene(0); // MainMenu
+            // Hết mạng (trường hợp hiếm) → GameOver
+            SceneManager.LoadScene("GameOver");
         }
     }
 
     public void ResetGame()
     {
         currentLives = totalLives;
-        currentLevelIndex = 1;
         LivesDisplay.Instance?.UpdateLivesText();
     }
 
     public void StartGame()
     {
         currentLives = totalLives;
-        currentLevelIndex = 1;
         LivesDisplay.Instance?.UpdateLivesText();
-        SceneManager.LoadScene(1); // Level 1
+        SceneManager.LoadScene(1); // Level 1 (màn chơi duy nhất)
+    }
+
+    public void QuitToMenu()
+    {
+        ResetGame();
+        Instance = null;
+        Destroy(gameObject);
+        SceneManager.LoadScene(0); // Menu
     }
 }

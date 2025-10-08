@@ -10,7 +10,7 @@ public class GameOver : MonoBehaviour
             GameSession.Instance.ResetGame();
         }
 
-        SceneManager.LoadScene("Tunnel"); // màn chơi đầu tiên
+        SceneManager.LoadScene("Pistons"); 
     }
 
     public void ExitGame()
