@@ -45,7 +45,13 @@ public class GameSession : MonoBehaviour
             int currentScene = SceneManager.GetActiveScene().buildIndex;
             SceneManager.LoadScene(currentScene);
         }
+        else
+        {
+            // Hết mạng → Load GameOver scene
+            SceneManager.LoadScene("GameOver");
+        }
     }
+
 
     public void LevelCompleted()
     {

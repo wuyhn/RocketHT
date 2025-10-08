@@ -45,7 +45,7 @@ public class CollisionHandler : MonoBehaviour
         if (Keyboard.current.lKey.wasPressedThisFrame)
         {
             if (GameSession.Instance != null)
-                GameSession.Instance.LoadNextLevel();
+                GameSession.Instance.LevelCompleted(); // <-- dùng method có sẵn
         }
         else if (Keyboard.current.cKey.wasPressedThisFrame)
         {

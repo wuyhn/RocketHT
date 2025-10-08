@@ -170,6 +170,13 @@ public class PauseController : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f; // Reset time scale
+
+        // Reset GameSession trước khi load lại scene
+        if (GameSession.Instance != null)
+        {
+            GameSession.Instance.ResetGame();
+        }
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

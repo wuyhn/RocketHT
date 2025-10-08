@@ -1,13 +1,11 @@
 using UnityEngine;
-using System.Collections;
 
 [RequireComponent(typeof(Rigidbody))]
 public class Movement : MonoBehaviour
 {
     [Header("Thrust & Rotation")]
-    public float thrustStrength = 200f; // Giá trị nhỏ vì KHÔNG dùng Time.fixedDeltaTime
-    public float rotationStrength = 100f;
-    public float maxSpeed = 40f; // Giới hạn vận tốc tối đa
+    public float thrustStrength = 100000f; // Phải rất lớn khi dùng Time.fixedDeltaTime
+    public float rotationStrength = 200f;
 
     [Header("Audio & Particles")]
     public AudioSource audioSource;
@@ -23,10 +21,6 @@ public class Movement : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        Physics.gravity = new Vector3(0, -2.5f, 0);
-
-        rb.linearDamping = 0.05f;
-        rb.angularDamping = 0.5f;
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
 
@@ -37,7 +31,6 @@ public class Movement : MonoBehaviour
     {
         HandleThrust();
         HandleRotation();
-        LimitFallSpeed();
     }
 
     void HandleThrust()
@@ -46,8 +39,8 @@ public class Movement : MonoBehaviour
         {
             Debug.Log("Flying! Adding force...");
 
-            // ✅ Bay theo hướng rocket - KHÔNG dùng Time.fixedDeltaTime
-            rb.AddRelativeForce(Vector3.up * thrustStrength);
+            // ✅ Bay theo hướng rocket đang chỉ + Time.fixedDeltaTime
+            rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
 
             // Kiểm tra SFX có bật không trước khi phát âm thanh
             if (MusicManager.Instance != null && MusicManager.Instance.IsSFXOn())
@@ -55,27 +48,27 @@ public class Movement : MonoBehaviour
                 if (!audioSource.isPlaying && mainEngineSFX != null)
                 {
                     audioSource.clip = mainEngineSFX;
-                    audioSource.loop = true; // ← ĐẶT LOOP = TRUE
+                    audioSource.loop = true;
                     audioSource.volume = MusicManager.Instance.GetSFXVolume();
                     audioSource.Play();
                 }
             }
             else
             {
-                // Nếu SFX tắt thì dừng âm thanh
                 if (audioSource.isPlaying)
                     audioSource.Stop();
             }
 
             // Particle effects
             foreach (var ps in mainEngineParticles)
+            {
                 if (!ps.isPlaying) ps.Play();
+            }
         }
         else
         {
             if (audioSource.isPlaying) audioSource.Stop();
-            foreach (var ps in mainEngineParticles)
-                if (ps.isPlaying) ps.Stop();
+            foreach (var ps in mainEngineParticles) ps.Stop();
         }
     }
 
@@ -84,9 +77,9 @@ public class Movement : MonoBehaviour
         if (moveLeft)
         {
             Debug.Log("Rotating LEFT");
-            rb.freezeRotation = true;
+            rb.freezeRotation = true; // Tạm khóa rotation của physics
             transform.Rotate(Vector3.forward * rotationStrength * Time.fixedDeltaTime);
-            rb.freezeRotation = false;
+            rb.freezeRotation = false; // Mở khóa lại
         }
         else if (moveRight)
         {
@@ -132,17 +125,5 @@ public class Movement : MonoBehaviour
     {
         moveRight = false;
         Debug.Log("OnRightButtonUp called - moveRight = false");
-    }
-
-    void LimitFallSpeed()
-    {
-        if (rb.velocity.y < -maxSpeed)
-        {
-            rb.velocity = new Vector3(
-                rb.velocity.x,
-                -maxSpeed,
-                rb.velocity.z
-            );
-        }
     }
 }
