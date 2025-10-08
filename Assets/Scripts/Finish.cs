@@ -9,7 +9,7 @@ public class Finish : MonoBehaviour
         {
             GameSession.Instance.ResetGame();
         }
-        SceneManager.LoadScene("Tunnel"); // thay bằng tên scene level đầu tiên của bạn
+        SceneManager.LoadScene("Pistons"); // thay bằng tên scene level đầu tiên của bạn
     }
 
     public void ExitGame()

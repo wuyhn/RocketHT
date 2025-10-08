@@ -6,7 +6,7 @@ public class GameSession : MonoBehaviour
     public static GameSession Instance;
 
     public int totalLives = 5;
-    public int currentLives;
+    public int currentLives = 5;
 
     private void Awake()
     {
@@ -14,17 +14,30 @@ public class GameSession : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            currentLives = totalLives; // khởi tạo 5 mạng
+            currentLives = totalLives;
         }
         else
         {
             Destroy(gameObject);
+            return;
         }
+    }
+
+    private void Start()
+    {
+        // Đảm bảo số mạng hợp lệ
+        if (currentLives <= 0 || currentLives > totalLives)
+            currentLives = totalLives;
+
+        LivesDisplay.Instance?.UpdateLivesText();
     }
 
     public void PlayerDied()
     {
         currentLives--;
+        currentLives = Mathf.Max(currentLives, 0);
+
+        LivesDisplay.Instance?.UpdateLivesText();
 
         if (currentLives <= 0)
         {
@@ -33,34 +46,45 @@ public class GameSession : MonoBehaviour
         }
         else
         {
-            // Load lại màn hiện tại
+            // Còn mạng → Load lại màn chơi
             int currentScene = SceneManager.GetActiveScene().buildIndex;
             SceneManager.LoadScene(currentScene);
         }
     }
 
-    public void LoadNextLevel()
+    public void LevelCompleted()
     {
-        int currentSceneIndex = SceneManager.GetActiveScene().buildIndex;
-        int nextSceneIndex = currentSceneIndex + 1;
-
-        if (nextSceneIndex >= SceneManager.sceneCountInBuildSettings)
+        // Hoàn thành level → Kiểm tra còn mạng không
+        if (currentLives > 0)
         {
-            // Qua hết level mà vẫn còn mạng → Win
+            // Còn mạng → Win
             SceneManager.LoadScene("Finish");
         }
         else
         {
-            SceneManager.LoadScene(nextSceneIndex);
+            // Hết mạng (trường hợp hiếm) → GameOver
+            SceneManager.LoadScene("GameOver");
         }
     }
 
     public void ResetGame()
     {
-        currentLives = totalLives; // reset lại số mạng
-        Instance = null;           // clear singleton
-        Destroy(gameObject);       // xoá session cũ để scene mới tạo lại
+        currentLives = totalLives;
+        LivesDisplay.Instance?.UpdateLivesText();
+    }
+
+    public void StartGame()
+    {
+        currentLives = totalLives;
+        LivesDisplay.Instance?.UpdateLivesText();
+        SceneManager.LoadScene(1); // Level 1 (màn chơi duy nhất)
+    }
+
+    public void QuitToMenu()
+    {
+        ResetGame();
+        Instance = null;
+        Destroy(gameObject);
+        SceneManager.LoadScene(0); // Menu
     }
 }
-
-

@@ -506,6 +506,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   backgroundMusic: {fileID: 250131083}
+  musicVolume: 0.3
+  sfxVolume: 1
 --- !u!4 &250131082
 Transform:
   m_ObjectHideFlags: 0
