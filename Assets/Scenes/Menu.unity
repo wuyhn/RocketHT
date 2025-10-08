@@ -506,6 +506,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   backgroundMusic: {fileID: 250131083}
+  musicVolume: 0.3
+  sfxVolume: 1
 --- !u!4 &250131082
 Transform:
   m_ObjectHideFlags: 0
@@ -1613,7 +1615,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a3d35fc8cd4d544ca1123094b6dfa43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  settingsControllerObject: {fileID: 0}
+  settingsControllerObject: {fileID: 1796239629}
 --- !u!1 &581708052
 GameObject:
   m_ObjectHideFlags: 0

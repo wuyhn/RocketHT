@@ -1,129 +1,14 @@
-﻿
-//using UnityEngine;
+﻿//using UnityEngine;
+//using System.Collections;
 
-//public class Movement : MonoBehaviour
-//{
-//    [Header("Movement Settings")]
-//    [SerializeField] float thrustStrength = 3000f;
-//    [SerializeField] float rotationStrength = 190f;
-
-//    [Header("Audio & Particles")]
-//    [SerializeField] AudioSource thrustAudioSource;
-//    [SerializeField] AudioClip mainEngineSFX;
-//    [SerializeField] ParticleSystem[] mainEngineParticles;
-
-//    Rigidbody rb;
-
-//    // Biến điều khiển từ button mobile
-//    private bool isThrusting = false;
-//    private float rotationInput = 0f;
-
-//    private void Start()
-//    {
-//        rb = GetComponent<Rigidbody>();
-//    }
-
-//    private void FixedUpdate()
-//    {
-//        ProcessThrust();
-//        ProcessRotation();
-//    }
-
-//    private void ProcessThrust()
-//    {
-//        if (isThrusting)
-//            StartThrusting();
-//        else
-//            StopThrusting();
-//    }
-
-//    private void StartThrusting()
-//    {
-//        rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
-
-//        // Chỉ phát âm thanh nếu SFX đang bật
-//        if (MusicManager.Instance != null && MusicManager.Instance.IsSFXOn())
-//        {
-//            if (!thrustAudioSource.isPlaying)
-//                thrustAudioSource.PlayOneShot(mainEngineSFX);
-//        }
-
-//        foreach (ParticleSystem ps in mainEngineParticles)
-//        {
-//            if (!ps.isPlaying)
-//                ps.Play();
-//        }
-//    }
-
-//    private void StopThrusting()
-//    {
-//        thrustAudioSource.Stop();
-//        foreach (ParticleSystem ps in mainEngineParticles)
-//            ps.Stop();
-//    }
-
-//    private void ProcessRotation()
-//    {
-//        if (rotationInput < 0)
-//            ApplyRotation(rotationStrength);
-//        else if (rotationInput > 0)
-//            ApplyRotation(-rotationStrength);
-//    }
-
-//    private void ApplyRotation(float rotationThisFrame)
-//    {
-//        rb.freezeRotation = true;
-//        transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
-//        rb.freezeRotation = false;
-//    }
-
-//    // ===== CÁC HÀM GỌI TỪ BUTTON UI (MOBILE) =====
-
-//    public void OnFlyButtonDown()
-//    {
-//        isThrusting = true;
-//        Debug.Log("FLY Button Pressed");
-//    }
-
-//    public void OnFlyButtonUp()
-//    {
-//        isThrusting = false;
-//        Debug.Log("FLY Button Released");
-//    }
-
-//    public void OnLeftButtonDown()
-//    {
-//        rotationInput = 1f;
-//        Debug.Log("LEFT Button Pressed");
-//    }
-
-//    public void OnLeftButtonUp()
-//    {
-//        rotationInput = 0f;
-//        Debug.Log("LEFT Button Released");
-//    }
-
-//    public void OnRightButtonDown()
-//    {
-//        rotationInput = -1f;
-//        Debug.Log("RIGHT Button Pressed");
-//    }
-
-//    public void OnRightButtonUp()
-//    {
-//        rotationInput = 0f;
-//        Debug.Log("RIGHT Button Released");
-//    }
-//}
-
-//using Mono.Cecil.Cil;
-//using UnityEngine;
-
+//[RequireComponent(typeof(Rigidbody))]
 //public class Movement : MonoBehaviour
 //{
 //    [Header("Thrust & Rotation")]
-//    public float thrustStrength = 100f;
-//    public float rotationStrength = 100f;
+//    public float thrustStrength = 42000f;
+//    public float rotationStrength = 400f;
+//    public float flyDuration = 0.5f; // Thời gian bay hoặc di chuyển sau mỗi click
+//    public float maxFallSpeed = 2f;
 
 //    [Header("Audio & Particles")]
 //    public AudioSource audioSource;
@@ -132,7 +17,6 @@
 
 //    private Rigidbody rb;
 
-//    // trạng thái input
 //    private bool isFlying = false;
 //    private bool moveLeft = false;
 //    private bool moveRight = false;
@@ -140,175 +24,126 @@
 //    void Start()
 //    {
 //        rb = GetComponent<Rigidbody>();
+//        Physics.gravity = new Vector3(0, -4.5f, 0);
+
+//        rb.linearDamping = 0.3f;
+//        rb.angularDamping = 0.8f;
 //        if (audioSource == null)
 //            audioSource = GetComponent<AudioSource>();
-//    }
 
+//        if (mainEngineParticles == null || mainEngineParticles.Length == 0)
+//            mainEngineParticles = GetComponentsInChildren<ParticleSystem>();
+
+//        foreach (var ps in mainEngineParticles)
+//            if (ps != null) ps.Stop();
+//    }
 
 //    void FixedUpdate()
 //    {
 //        HandleThrust();
 //        HandleRotation();
+//        LimitFallSpeed();
 //    }
 
-//    private void HandleThrust()
+//    void HandleThrust()
 //    {
 //        if (isFlying)
 //        {
-//            rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
+//            Vector3 thrustDirection = Vector3.up + Vector3.forward * 1.5f; // bay chếch lên phía trước
+//            rb.AddRelativeForce(thrustDirection.normalized * thrustStrength * Time.fixedDeltaTime, ForceMode.Force);
 
-//            // Audio liên tục
-//            if (audioSource != null && mainEngineSFX != null)
-//            {
-//                if (!audioSource.isPlaying)
-//                {
-//                    audioSource.clip = mainEngineSFX;
-//                    audioSource.loop = true;
-//                    audioSource.Play();
-//                }
-//            }
-
-//            // Particle
-//            foreach (ParticleSystem ps in mainEngineParticles)
-//            {
-//                if (!ps.isPlaying) ps.Play();
-//            }
-//        }
-//        else
-//        {
-//            // Stop audio + particle
-//            if (audioSource != null && audioSource.isPlaying)
-//                audioSource.Stop();
-
-//            foreach (ParticleSystem ps in mainEngineParticles)
-//            {
-//                if (ps.isPlaying) ps.Stop();
-//            }
-//        }
-//    }
-
-//    private void HandleRotation()
-//    {
-//        if (moveLeft) ApplyRotation(rotationStrength);
-//        else if (moveRight) ApplyRotation(-rotationStrength);
-//    }
-
-//    void ApplyRotation(float rotationThisFrame)
-//    {
-//        rb.freezeRotation = true;
-//        transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
-//        rb.freezeRotation = false;
-//    }
-
-//    // ----- FUNCTIONS DÙNG CHO EVENTTRIGGER BUTTON -----
-
-//    // Fly
-//    public void OnFlyButtonDown() { isFlying = true; }
-//    public void OnFlyButtonUp() { isFlying = false; }
-
-//    // Left
-//    public void OnLeftButtonDown() { moveLeft = true; }
-//    public void OnLeftButtonUp() { moveLeft = false; }
-
-//    // Right
-//    public void OnRightButtonDown() { moveRight = true; }
-//    public void OnRightButtonUp() { moveRight = false; }
-//}
-
-
-//using UnityEngine;
-
-//[RequireComponent(typeof(Rigidbody))]
-//public class Movement : MonoBehaviour
-//{
-//    [Header("Thrust & Rotation")]
-//    public float thrustStrength = 100f;
-//    public float rotationStrength = 100f;
-
-//    [Header("Audio & Particles")]
-//    public AudioSource audioSource;
-//    public AudioClip mainEngineSFX;
-//    public ParticleSystem[] mainEngineParticles;
-
-//    private Rigidbody rb;
-
-//    // trạng thái input
-//    private bool isFlying = false;
-//    private bool moveLeft = false;
-//    private bool moveRight = false;
-
-//    private void Start()
-//    {
-//        rb = GetComponent<Rigidbody>();
-//        if (audioSource == null)
-//            audioSource = GetComponent<AudioSource>();
-//    }
-
-//    private void FixedUpdate()
-//    {
-//        HandleMovement();
-//    }
-
-//    private void HandleMovement()
-//    {
-//        // Bay lên
-//        if (isFlying)
-//        {
-//            rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
-
-//            // âm thanh
 //            if (!audioSource.isPlaying && mainEngineSFX != null)
 //                audioSource.PlayOneShot(mainEngineSFX);
 
-//            // particle
-//            foreach (ParticleSystem ps in mainEngineParticles)
-//            {
-//                if (!ps.isPlaying)
-//                    ps.Play();
-//            }
+//            foreach (var ps in mainEngineParticles)
+//                if (!ps.isPlaying) ps.Play();
 //        }
 //        else
 //        {
 //            if (audioSource.isPlaying) audioSource.Stop();
-
-//            foreach (ParticleSystem ps in mainEngineParticles)
-//                ps.Stop();
+//            foreach (var ps in mainEngineParticles)
+//                if (ps.isPlaying) ps.Stop();
 //        }
-
-//        // Quay trái / phải
-//        if (moveLeft)
-//            ApplyRotation(rotationStrength);  // quay trái
-//        else if (moveRight)
-//            ApplyRotation(-rotationStrength); // quay phải
 //    }
 
-//    private void ApplyRotation(float rotationThisFrame)
+//    void HandleRotation()
 //    {
-//        rb.freezeRotation = true;
-//        transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
-//        rb.freezeRotation = false;
+//        float rotationThisFrame = 0f;
+//        if (moveLeft) rotationThisFrame = rotationStrength;
+//        if (moveRight) rotationThisFrame = -rotationStrength;
+
+//        if (rotationThisFrame != 0f)
+//        {
+//            rb.freezeRotation = true;
+//            transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
+//            rb.freezeRotation = false;
+//        }
 //    }
 
-//    // ----- FUNCTIONS DÙNG CHO UI BUTTON -----
-//    public void OnFlyButtonDown() { isFlying = true; }
-//    public void OnFlyButtonUp() { isFlying = false; }
+//    void LimitFallSpeed()
+//    {
+//        // Giới hạn tốc độ rơi tối đa
+//        if (rb.linearVelocity.y < -maxFallSpeed)
+//        {
+//            rb.linearVelocity = new Vector3(
+//                rb.linearVelocity.x,
+//                -maxFallSpeed,
+//                rb.linearVelocity.z
+//            );
+//        }
+//    }
 
-//    public void OnLeftButtonDown() { moveLeft = true; }
-//    public void OnLeftButtonUp() { moveLeft = false; }
 
-//    public void OnRightButtonDown() { moveRight = true; }
-//    public void OnRightButtonUp() { moveRight = false; }
+//    // ================= OnClick Methods =================
+//    public void Fly()
+//    {
+//        StartCoroutine(MoveForDuration("Fly"));
+//    }
+
+//    public void MoveLeft()
+//    {
+//        StartCoroutine(MoveForDuration("Left"));
+//    }
+
+//    public void MoveRight()
+//    {
+//        StartCoroutine(MoveForDuration("Right"));
+//    }
+
+//    private IEnumerator MoveForDuration(string action)
+//    {
+//        switch (action)
+//        {
+//            case "Fly":
+//                isFlying = true;
+//                yield return new WaitForSeconds(flyDuration);
+//                isFlying = false;
+//                break;
+//            case "Left":
+//                moveLeft = true;
+//                yield return new WaitForSeconds(flyDuration);
+//                moveLeft = false;
+//                break;
+//            case "Right":
+//                moveRight = true;
+//                yield return new WaitForSeconds(flyDuration);
+//                moveRight = false;
+//                break;
+//        }
+//    }
 //}
 
-//}
 using UnityEngine;
+using System.Collections;
 
 [RequireComponent(typeof(Rigidbody))]
 public class Movement : MonoBehaviour
 {
     [Header("Thrust & Rotation")]
-    public float thrustStrength = 1000f;
-    public float rotationStrength = 200f;
+    public float thrustStrength = 15f;
+    public float rotationStrength = 4f;
+    public float flyDuration = 0.01f; // Thời gian bay hoặc di chuyển sau mỗi click
+    public float maxFallSpeed = 5f;
 
     [Header("Audio & Particles")]
     public AudioSource audioSource;
@@ -324,59 +159,133 @@ public class Movement : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        Physics.gravity = new Vector3(0, -2.5f, 0);
+
+        rb.linearDamping = 0.05f;
+        rb.angularDamping = 0.5f;
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
+
+        if (mainEngineParticles == null || mainEngineParticles.Length == 0)
+            mainEngineParticles = GetComponentsInChildren<ParticleSystem>();
+
+        foreach (var ps in mainEngineParticles)
+            if (ps != null) ps.Stop();
+    }
+
+    void Update()
+    {
+        // CHỈ set mute, KHÔNG thay đổi volume
+        if (audioSource != null && MusicManager.Instance != null)
+        {
+            bool sfxOn = MusicManager.Instance.IsSFXOn();
+            audioSource.mute = !sfxOn;
+
+            // Nếu tắt SFX và đang phát, dừng lại
+            if (!sfxOn && audioSource.isPlaying)
+            {
+                audioSource.Stop();
+            }
+        }
     }
 
     void FixedUpdate()
     {
         HandleThrust();
         HandleRotation();
+        LimitFallSpeed();
     }
 
     void HandleThrust()
     {
         if (isFlying)
         {
-            rb.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
+            Vector3 thrustDirection = Vector3.up * 0.12f; // giảm cực nhiều
+            rb.AddRelativeForce(thrustDirection * thrustStrength * Time.fixedDeltaTime, ForceMode.Force);
 
             if (!audioSource.isPlaying && mainEngineSFX != null)
+            {
                 audioSource.PlayOneShot(mainEngineSFX);
+            }
 
             foreach (var ps in mainEngineParticles)
-            {
                 if (!ps.isPlaying) ps.Play();
-            }
         }
         else
         {
             if (audioSource.isPlaying) audioSource.Stop();
-            foreach (var ps in mainEngineParticles) ps.Stop();
+            foreach (var ps in mainEngineParticles)
+                if (ps.isPlaying) ps.Stop();
         }
     }
 
     void HandleRotation()
     {
-        float rotationThisFrame = 0f;
+        //float rotationThisFrame = 0f;
+        //if (moveLeft) rotationThisFrame = rotationStrength;
+        //if (moveRight) rotationThisFrame = -rotationStrength;
+        float targetZ = transform.eulerAngles.z; // giữ góc hiện tại
+        if (moveLeft) targetZ += 5f;    // nghiêng trái
+        if (moveRight) targetZ -= 5f;   // nghiêng phải
 
-        if (moveLeft) rotationThisFrame = rotationStrength;
-        if (moveRight) rotationThisFrame = -rotationStrength;
+        Vector3 newRotation = transform.eulerAngles;
+        newRotation.z = Mathf.LerpAngle(newRotation.z, targetZ, Time.fixedDeltaTime * 5f);
+        transform.eulerAngles = newRotation;
 
-        if (rotationThisFrame != 0f)
+        //if (rotationThisFrame != 0f)
+        //{
+        //    rb.freezeRotation = true;
+        //    transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
+        //    rb.freezeRotation = false;
+        //}
+    }
+
+    void LimitFallSpeed()
+    {
+        if (rb.linearVelocity.y < -maxFallSpeed)
         {
-            rb.freezeRotation = true;
-            transform.Rotate(Vector3.forward * rotationThisFrame * Time.fixedDeltaTime);
-            rb.freezeRotation = false;
+            rb.linearVelocity = new Vector3(
+                rb.linearVelocity.x,
+                -maxFallSpeed,
+                rb.linearVelocity.z
+            );
         }
     }
 
-    // ===== EventTrigger Functions =====
-    public void OnFlyButtonDown() => isFlying = true;
-    public void OnFlyButtonUp() => isFlying = false;
+    public void Fly()
+    {
+        StartCoroutine(MoveForDuration("Fly"));
+    }
 
-    public void OnLeftButtonDown() => moveLeft = true;
-    public void OnLeftButtonUp() => moveLeft = false;
+    public void MoveLeft()
+    {
+        StartCoroutine(MoveForDuration("Left"));
+    }
 
-    public void OnRightButtonDown() => moveRight = true;
-    public void OnRightButtonUp() => moveRight = false;
+    public void MoveRight()
+    {
+        StartCoroutine(MoveForDuration("Right"));
+    }
+
+    private IEnumerator MoveForDuration(string action)
+    {
+        switch (action)
+        {
+            case "Fly":
+                isFlying = true;
+                yield return new WaitForSeconds(flyDuration);
+                isFlying = false;
+                break;
+            case "Left":
+                moveLeft = true;
+                yield return new WaitForSeconds(flyDuration);
+                moveLeft = false;
+                break;
+            case "Right":
+                moveRight = true;
+                yield return new WaitForSeconds(flyDuration);
+                moveRight = false;
+                break;
+        }
+    }
 }
